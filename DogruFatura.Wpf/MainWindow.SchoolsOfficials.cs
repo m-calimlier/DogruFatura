@@ -1,4 +1,4 @@
-﻿using DogruFatura.Core.Models;
+using DogruFatura.Core.Models;
 using DogruFatura.Core.Services;
 using System.Windows;
 using System.Windows.Controls;
@@ -25,6 +25,7 @@ public partial class MainWindow
                || school.Vkn.Contains(search, StringComparison.OrdinalIgnoreCase)
                || school.ElectricityServiceNumber.Contains(search, StringComparison.OrdinalIgnoreCase)
                || school.TelephoneServiceNumber.Contains(search, StringComparison.OrdinalIgnoreCase)
+               || school.SecondTelephoneServiceNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) == true
                || school.InternetServiceNumber.Contains(search, StringComparison.OrdinalIgnoreCase)
                || school.WaterServiceNumber.Contains(search, StringComparison.OrdinalIgnoreCase);
     }

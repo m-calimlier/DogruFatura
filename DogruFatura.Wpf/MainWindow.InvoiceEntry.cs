@@ -170,35 +170,66 @@ public partial class MainWindow
         UpdateCalculation();
     }
 
-    private void UpdateAutomaticInstitutionFields()
+    private Guid? _serviceNumberSchoolId;
+    private string? _serviceNumberInvoiceType;
+
+    private void UpdateAutomaticInstitutionFields(string? preferredServiceNumber = null)
     {
         var school = InstitutionBox.SelectedItem as SchoolRecord;
         var invoiceType = InvoiceTypeBox.SelectedItem as string;
+        var numbers = school?.GetServiceNumbers(invoiceType) ?? [];
+        var sameContext = _serviceNumberSchoolId == school?.SchoolId && _serviceNumberInvoiceType == invoiceType;
+        var previousSelection = sameContext ? TelephoneLineBox.SelectedItem as string : null;
 
+        // Editing a phone invoice keeps its historical line available even if the school has since changed it.
+        var historicalNumber = DomainValueText.ParseInvoiceKind(invoiceType) == InvoiceKind.Telephone
+            ? preferredServiceNumber
+            : null;
+        if (string.IsNullOrWhiteSpace(historicalNumber) && sameContext && _editedInvoice is not null)
+            historicalNumber = (TelephoneLineBox.ItemsSource as string[])?.FirstOrDefault(number => number == _editedInvoice.ServiceNumber);
+        if (!string.IsNullOrWhiteSpace(historicalNumber) && !numbers.Contains(historicalNumber, StringComparer.Ordinal))
+            numbers = [.. numbers, historicalNumber];
+
+        _serviceNumberSchoolId = school?.SchoolId;
+        _serviceNumberInvoiceType = invoiceType;
         VknBox.Text = school is null ? string.Empty : DisplayIdentifier(school.Vkn);
-        var serviceNumber = school?.GetServiceNumber(invoiceType) ?? string.Empty;
+
+        var previousSuppression = _suppressFormEvents;
+        _suppressFormEvents = true;
+        TelephoneLineBox.Visibility = numbers.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
+        ServiceNumberBox.Visibility = numbers.Length > 1 ? Visibility.Collapsed : Visibility.Visible;
+        TelephoneLineBox.ItemsSource = numbers;
+        TelephoneLineBox.SelectedItem = numbers.Length == 1 ? numbers[0] : preferredServiceNumber ?? previousSelection;
+        _suppressFormEvents = previousSuppression;
+
         ServiceNumberBox.Text = school is null || string.IsNullOrWhiteSpace(invoiceType)
             ? string.Empty
-            : DisplayIdentifier(serviceNumber);
-
-        if (school is null)
-        {
-            SetServiceStatus("Kurum seçildiğinde VKN bilgisi otomatik gelir.", "#FFB41F");
-        }
-        else if (string.IsNullOrWhiteSpace(invoiceType))
-        {
-            SetServiceStatus("Fatura türü seçildiğinde ilgili hizmet numarası otomatik gelir.", "#FFB41F");
-        }
-        else if (string.IsNullOrWhiteSpace(serviceNumber))
-        {
-            SetServiceStatus($"{school.Name} için {invoiceType} hizmet numarası kayıtlı değil.", "#FF766F");
-        }
-        else
-        {
-            SetServiceStatus($"{invoiceType} hizmet numarası kurum kaydından getirildi ve metin olarak korunuyor.", "#43C77A");
-        }
-
+            : DisplayIdentifier(SelectedServiceNumber);
+        UpdateServiceStatus(school, invoiceType);
         UpdateFormReadiness();
+    }
+
+    private string SelectedServiceNumber => TelephoneLineBox.SelectedItem as string ?? string.Empty;
+
+    private void TelephoneLine_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressFormEvents) return;
+        UpdateServiceStatus(InstitutionBox.SelectedItem as SchoolRecord, InvoiceTypeBox.SelectedItem as string);
+        UpdateFormReadiness();
+    }
+
+    private void UpdateServiceStatus(SchoolRecord? school, string? invoiceType)
+    {
+        if (school is null)
+            SetServiceStatus("Kurum seçildiğinde VKN bilgisi otomatik gelir.", "#FFB41F");
+        else if (string.IsNullOrWhiteSpace(invoiceType))
+            SetServiceStatus("Fatura türü seçildiğinde ilgili hizmet numarası otomatik gelir.", "#FFB41F");
+        else if (TelephoneLineBox.Items.Count > 1 && string.IsNullOrWhiteSpace(SelectedServiceNumber))
+            SetServiceStatus("Faturaya ait telefon hattını seçin.", "#FFB41F");
+        else if (string.IsNullOrWhiteSpace(SelectedServiceNumber))
+            SetServiceStatus($"{school.Name} için {invoiceType} hizmet numarası kayıtlı değil.", "#FF766F");
+        else
+            SetServiceStatus($"{invoiceType} hizmet numarası seçildi ve metin olarak korunuyor.", "#43C77A");
     }
 
     private static string DisplayIdentifier(string value) => string.IsNullOrWhiteSpace(value) ? "Kayıtlı değil" : value;
@@ -242,7 +273,7 @@ public partial class MainWindow
 
         if (school is not null) completed++;
         if (!string.IsNullOrWhiteSpace(invoiceType)) completed++;
-        if (school is not null && !string.IsNullOrWhiteSpace(school.GetServiceNumber(invoiceType))) completed++;
+        if (school is not null && !string.IsNullOrWhiteSpace(SelectedServiceNumber)) completed++;
         if (InvoiceDatePicker.SelectedDate.HasValue && DueDatePicker.SelectedDate.HasValue &&
             DueDatePicker.SelectedDate.Value.Date >= InvoiceDatePicker.SelectedDate.Value.Date) completed++;
 
@@ -400,6 +431,12 @@ public partial class MainWindow
             return;
         }
 
+        if (string.IsNullOrWhiteSpace(SelectedServiceNumber))
+        {
+            SetInvoiceSaveStatus("Faturaya ait hizmet numarası seçilmelidir.", true);
+            return;
+        }
+
         if (!InvoiceDatePicker.SelectedDate.HasValue || !DueDatePicker.SelectedDate.HasValue)
         {
             SetInvoiceSaveStatus("Fatura ve son ödeme tarihlerini seçin.", true);
@@ -442,7 +479,7 @@ public partial class MainWindow
             school.Vkn,
             invoiceType,
             InvoiceNumberBox.Text.Trim(),
-            school.GetServiceNumber(invoiceType),
+            SelectedServiceNumber,
             InvoiceDatePicker.SelectedDate.Value.Date,
             DueDatePicker.SelectedDate.Value.Date,
             payable,

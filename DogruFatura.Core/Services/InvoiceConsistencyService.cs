@@ -1,4 +1,4 @@
-﻿using DogruFatura.Core.Models;
+using DogruFatura.Core.Models;
 
 namespace DogruFatura.Core.Services;
 
@@ -48,7 +48,7 @@ public static class InvoiceConsistencyService
 
             foreach (var invoiceType in InvoiceRulesEngine.SupportedInvoiceTypes)
             {
-                if (!string.IsNullOrWhiteSpace(school.GetServiceNumber(invoiceType))) continue;
+                if (school.GetServiceNumbers(invoiceType).Length > 0) continue;
 
                 issues.Add(SchoolIssue(
                     $"SCHOOL_SERVICE_MISSING_{invoiceType.ToUpperInvariant()}",
@@ -244,16 +244,16 @@ public static class InvoiceConsistencyService
                 invoice));
         }
 
-        var currentServiceNumber = school.GetServiceNumber(invoice.InvoiceType);
-        if (!string.IsNullOrWhiteSpace(currentServiceNumber)
-            && !string.Equals(currentServiceNumber.Trim(), invoice.ServiceNumber?.Trim(), StringComparison.Ordinal))
+        var currentServiceNumbers = school.GetServiceNumbers(invoice.InvoiceType);
+        if (currentServiceNumbers.Length > 0
+            && !currentServiceNumbers.Contains(invoice.ServiceNumber?.Trim(), StringComparer.Ordinal))
         {
             issues.Add(InvoiceIssue(
                 "INVOICE_SERVICE_CHANGED",
                 InvoiceIssueSeverity.Warning,
                 "Hizmet Numarası",
                 "Faturadaki hizmet numarası kurum kaydıyla farklı",
-                $"Kurum kaydındaki numara: {currentServiceNumber}; faturadaki numara: {DisplayValue(invoice.ServiceNumber)}.",
+                $"Kurum kaydındaki numaralar: {string.Join(", ", currentServiceNumbers)}; faturadaki numara: {DisplayValue(invoice.ServiceNumber)}.",
                 invoice));
         }
     }

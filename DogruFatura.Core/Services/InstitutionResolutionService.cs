@@ -30,7 +30,7 @@ public static class InstitutionResolutionService
         }
         var number = Digits(service);
         if (number.Length == 0) return null;
-        var candidates = schools.Where(s => Digits(s.GetServiceNumber(invoiceType)) == number).ToArray();
+        var candidates = schools.Where(s => s.GetServiceNumbers(invoiceType).Any(serviceNumber => Digits(serviceNumber) == number)).ToArray();
         return candidates.Length == 1 ? candidates[0] : null;
     }
 

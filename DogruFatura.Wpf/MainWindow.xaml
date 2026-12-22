@@ -261,6 +261,8 @@
                                                 <StackPanel Grid.Row="4" Grid.Column="2">
                                                     <TextBlock Text="Hizmet / Tüketici No" Style="{StaticResource PremiumFieldLabel}"/>
                                                     <TextBox x:Name="ServiceNumberBox" Style="{StaticResource PremiumFieldTextBox}" IsReadOnly="True"/>
+                                                    <ComboBox x:Name="TelephoneLineBox" Style="{StaticResource PremiumFieldComboBox}" Visibility="Collapsed"
+                                                              AutomationProperties.Name="Telefon hattı" SelectionChanged="TelephoneLine_SelectionChanged"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Row="6">
                                                     <TextBlock Text="Fatura Tarihi *" Style="{StaticResource PremiumFieldLabel}"/>
@@ -418,6 +420,7 @@
                                         <DataGridTextColumn Header="VKN" Binding="{Binding Vkn}" Width="112" ElementStyle="{StaticResource SchoolCellText}"/>
                                         <DataGridTextColumn Header="Elektrik" Binding="{Binding ElectricityServiceNumber}" Width="125" ElementStyle="{StaticResource SchoolCellText}"/>
                                         <DataGridTextColumn Header="Telefon" Binding="{Binding TelephoneServiceNumber}" Width="115" ElementStyle="{StaticResource SchoolCellText}"/>
+                                        <DataGridTextColumn Header="Telefon 2" Binding="{Binding SecondTelephoneServiceNumber}" Width="115" ElementStyle="{StaticResource SchoolCellText}"/>
                                         <DataGridTextColumn Header="İnternet" Binding="{Binding InternetServiceNumber}" Width="115" ElementStyle="{StaticResource SchoolCellText}"/>
                                         <DataGridTextColumn Header="Su" Binding="{Binding WaterServiceNumber}" Width="100" ElementStyle="{StaticResource SchoolCellText}"/>
                                     </DataGrid.Columns>

@@ -24,10 +24,24 @@ public partial class SchoolEditorWindow : Window
         NameBox.Text = original?.Name ?? ""; VknBox.Text = original?.Vkn ?? "";
         ElectricityBox.Text = original?.ElectricityServiceNumber ?? "";
         TelephoneBox.Text = original?.TelephoneServiceNumber ?? "";
+        SecondTelephoneBox.Text = original?.SecondTelephoneServiceNumber ?? "";
+        if (SecondTelephoneBox.Text.Length > 0) ShowSecondTelephoneField();
         InternetBox.Text = original?.InternetServiceNumber ?? "";
         WaterBox.Text = original?.WaterServiceNumber ?? "";
         WaterRecipientBox.SelectedIndex = original?.WaterRecipient == WaterPaymentRecipient.Company ? 1 : 0;
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(); e.Handled = true; } };
+    }
+
+    private void ShowSecondTelephoneField()
+    {
+        AddSecondTelephoneButton.Visibility = Visibility.Collapsed;
+        SecondTelephoneField.Visibility = Visibility.Visible;
+    }
+
+    private void AddSecondTelephone_Click(object sender, RoutedEventArgs e)
+    {
+        ShowSecondTelephoneField();
+        SecondTelephoneBox.Focus();
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)
@@ -35,7 +49,7 @@ public partial class SchoolEditorWindow : Window
         if (Saved) return;
         var candidate = SchoolValidationService.Normalize(new SchoolRecord(TypeBox.SelectedItem as string ?? "", NameBox.Text, VknBox.Text,
             ElectricityBox.Text, TelephoneBox.Text, InternetBox.Text, WaterBox.Text, _original?.SchoolId ?? Guid.NewGuid(),
-            WaterRecipientBox.SelectedIndex == 1 ? WaterPaymentRecipient.Company : WaterPaymentRecipient.Municipality));
+            WaterRecipientBox.SelectedIndex == 1 ? WaterPaymentRecipient.Company : WaterPaymentRecipient.Municipality, SecondTelephoneBox.Text));
         var error = _save(candidate);
         if (error is not null) { ErrorText.Text = error; ErrorText.Visibility = Visibility.Visible; return; }
         Saved = true; Close();

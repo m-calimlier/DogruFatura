@@ -48,10 +48,16 @@ public static class InvoicePasteService
             if (!NumberParser.TryNonNegativeDecimal(cells[5], out var payable) || !NumberParser.TryNonNegativeDecimal(cells[6], out var vat)
                 || (cells.Length == 8 && cells[7].Length > 0 && !NumberParser.TryNonNegativeDecimal(cells[7], out compensation)))
             { Error("Tutar, KDV veya kesinti tazminatı geçersiz."); continue; }
+            var serviceNumbers = school.GetServiceNumbers(type);
+            if (serviceNumbers.Length > 1)
+            {
+                Error("Kurumun iki telefon hattı var. Bu faturayı Fatura Girişi ekranında hattı seçerek kaydedin.");
+                continue;
+            }
             var calc = tax.Calculate(payable, vat, type, compensation);
             if (!calc.IsValid) { Error(calc.Message); continue; }
             var invoice = new InvoiceRecord(Guid.NewGuid(), DateTime.Now, school.InstitutionType, school.Name, school.Vkn, type,
-                cells[2], school.GetServiceNumber(type), date, due, payable, vat, calc.VatBase, calc.StampDuty, calc.PaymentAmount,
+                cells[2], serviceNumbers.FirstOrDefault() ?? "", date, due, payable, vat, calc.VatBase, calc.StampDuty, calc.PaymentAmount,
                 compensation, school.SchoolId, calc.RuleVersion, calc.RuleEffectiveFrom, calc.AppliedStampDutyRate);
             var validation = InvoiceValidationService.Validate(invoice);
             if (!validation.IsValid) { Error(validation.Message); continue; }

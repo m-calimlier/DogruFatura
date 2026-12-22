@@ -1,4 +1,4 @@
-﻿using DogruFatura.Core.Models;
+using DogruFatura.Core.Models;
 using DogruFatura.Core.Services;
 using System.IO;
 using System.Windows;
@@ -266,7 +266,7 @@ public partial class MainWindow
         _suppressFormEvents = false;
 
         ActiveInstitutionText.Text = "Henüz seçilmedi";
-        SetServiceStatus("Kurum ve fatura türü seçildiğinde hizmet numarası otomatik gelir.", "#FFB41F");
+        UpdateAutomaticInstitutionFields();
         UpdateInterruptionCompensationPresentation(resetWhenUnavailable: true);
         ResetCalculationDisplay();
         UpdateFormReadiness();

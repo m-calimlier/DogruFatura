@@ -19,7 +19,16 @@
                     <StackPanel Grid.Column="2"><TextBlock Text="Okul / Kurum Adı *" Style="{StaticResource PremiumFieldLabel}"/><TextBox x:Name="NameBox" Style="{StaticResource PremiumFieldTextBox}" MaxLength="200"/></StackPanel>
                     <StackPanel Grid.Row="2" Grid.ColumnSpan="3"><TextBlock Text="Vergi Kimlik No" Style="{StaticResource PremiumFieldLabel}"/><TextBox x:Name="VknBox" Style="{StaticResource PremiumFieldTextBox}" MaxLength="10"/></StackPanel>
                     <StackPanel Grid.Row="4"><TextBlock Text="Elektrik Hizmet No" Style="{StaticResource PremiumFieldLabel}"/><TextBox x:Name="ElectricityBox" Style="{StaticResource PremiumFieldTextBox}" MaxLength="50"/></StackPanel>
-                    <StackPanel Grid.Row="4" Grid.Column="2"><TextBlock Text="Telefon Hizmet No" Style="{StaticResource PremiumFieldLabel}"/><TextBox x:Name="TelephoneBox" Style="{StaticResource PremiumFieldTextBox}" MaxLength="50"/></StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="2">
+                        <TextBlock Text="Telefon Hizmet No" Style="{StaticResource PremiumFieldLabel}"/>
+                        <TextBox x:Name="TelephoneBox" Style="{StaticResource PremiumFieldTextBox}" MaxLength="50"/>
+                        <Button x:Name="AddSecondTelephoneButton" Content="+ İkinci Hat Ekle" Style="{StaticResource ModernButton}"
+                                Margin="0,8,0,0" HorizontalAlignment="Left" Click="AddSecondTelephone_Click"/>
+                        <StackPanel x:Name="SecondTelephoneField" Visibility="Collapsed" Margin="0,8,0,0">
+                            <TextBlock Text="İkinci Telefon Hizmet No (isteğe bağlı)" Style="{StaticResource PremiumFieldLabel}"/>
+                            <TextBox x:Name="SecondTelephoneBox" Style="{StaticResource PremiumFieldTextBox}" MaxLength="50"/>
+                        </StackPanel>
+                    </StackPanel>
                     <StackPanel Grid.Row="6"><TextBlock Text="İnternet Hizmet No" Style="{StaticResource PremiumFieldLabel}"/><TextBox x:Name="InternetBox" Style="{StaticResource PremiumFieldTextBox}" MaxLength="50"/></StackPanel>
                     <StackPanel Grid.Row="6" Grid.Column="2"><TextBlock Text="Su Hizmet No" Style="{StaticResource PremiumFieldLabel}"/><TextBox x:Name="WaterBox" Style="{StaticResource PremiumFieldTextBox}" MaxLength="50"/></StackPanel>
                     <StackPanel Grid.Row="8" Grid.ColumnSpan="3">

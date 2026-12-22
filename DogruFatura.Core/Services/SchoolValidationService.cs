@@ -27,6 +27,9 @@ public static class SchoolValidationService
             Vkn = school.Vkn.Trim(),
             ElectricityServiceNumber = school.ElectricityServiceNumber.Trim(),
             TelephoneServiceNumber = school.TelephoneServiceNumber.Trim(),
+            SecondTelephoneServiceNumber = string.IsNullOrWhiteSpace(school.SecondTelephoneServiceNumber)
+                ? null
+                : school.SecondTelephoneServiceNumber.Trim(),
             InternetServiceNumber = school.InternetServiceNumber.Trim(),
             WaterServiceNumber = school.WaterServiceNumber.Trim()
         };
@@ -56,9 +59,18 @@ public static class SchoolValidationService
         var identifierError = ValidateIdentifier("VKN", school.Vkn, exactLength: 10)
                               ?? ValidateIdentifier("Elektrik hizmet no", school.ElectricityServiceNumber)
                               ?? ValidateIdentifier("Telefon hizmet no", school.TelephoneServiceNumber)
+                              ?? ValidateIdentifier("İkinci telefon hizmet no", school.SecondTelephoneServiceNumber ?? "")
                               ?? ValidateIdentifier("İnternet hizmet no", school.InternetServiceNumber)
                               ?? ValidateIdentifier("Su hizmet no", school.WaterServiceNumber);
         if (identifierError is not null) return Invalid(identifierError);
+
+        if (!string.IsNullOrWhiteSpace(school.SecondTelephoneServiceNumber))
+        {
+            if (string.IsNullOrWhiteSpace(school.TelephoneServiceNumber))
+                return Invalid("İkinci hattı eklemeden önce ilk telefon hizmet numarasını girin.");
+            if (string.Equals(school.TelephoneServiceNumber, school.SecondTelephoneServiceNumber, StringComparison.Ordinal))
+                return Invalid("İki telefon hizmet numarası farklı olmalıdır.");
+        }
 
         var duplicate = existingSchools.Any(existing =>
             !ReferenceEquals(existing, editedSchool)

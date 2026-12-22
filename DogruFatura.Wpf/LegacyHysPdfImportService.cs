@@ -642,8 +642,7 @@ internal sealed class LegacyHysPdfImportService
                 }
 
                 var byService = schools.Where(school =>
-                    string.Equals(DigitsOnly(school.GetServiceNumber(validatedInvoiceType!)).TrimStart('0'),
-                        service.TrimStart('0'), StringComparison.Ordinal)).ToArray();
+                    MatchesServiceNumber(school, validatedInvoiceType!, service.TrimStart('0'))).ToArray();
                 if (byService.Length > 1)
                 {
                     preview = Invalid(sourcePath, fileName,
@@ -931,10 +930,7 @@ internal sealed class LegacyHysPdfImportService
                 }
 
                 var byService = schools.Where(school =>
-                    string.Equals(
-                        DigitsOnly(school.GetServiceNumber(invoiceType!)).TrimStart('0'),
-                        service.TrimStart('0'),
-                        StringComparison.Ordinal)).ToArray();
+                    MatchesServiceNumber(school, invoiceType!, service.TrimStart('0'))).ToArray();
                 if (byService.Length > 1)
                 {
                     preview = Invalid(
@@ -1289,11 +1285,7 @@ internal sealed class LegacyHysPdfImportService
                 if (!calculation.IsValid)
                     break;
                 var byService = schools.Where(school =>
-                    string.Equals(
-                        DigitsOnly(school.GetServiceNumber(invoiceType))
-                            .TrimStart('0'),
-                        entry.Service.TrimStart('0'),
-                        StringComparison.Ordinal)).ToArray();
+                    MatchesServiceNumber(school, invoiceType, entry.Service.TrimStart('0'))).ToArray();
                 if (byService.Length > 1)
                     break;
                 var school = byService.SingleOrDefault()
@@ -1491,11 +1483,7 @@ internal sealed class LegacyHysPdfImportService
 
         var recipientName = ExtractEmbeddedRecipient(first);
         var byService = schools.Where(school =>
-            string.Equals(
-                DigitsOnly(school.GetServiceNumber(invoiceType))
-                    .TrimStart('0'),
-                serviceNumber.TrimStart('0'),
-                StringComparison.Ordinal)).ToArray();
+            MatchesServiceNumber(school, invoiceType, serviceNumber.TrimStart('0'))).ToArray();
         if (byService.Length > 1)
         {
             error = "Abone numarası birden fazla kurumla eşleşti.";
@@ -1567,16 +1555,12 @@ internal sealed class LegacyHysPdfImportService
         {
             if (schoolsByName.Length != 1)
                 return false;
-            serviceNumber = schoolsByName[0].GetServiceNumber(invoiceType);
-            if (string.IsNullOrWhiteSpace(serviceNumber))
-                return false;
+            if (schoolsByName[0].GetServiceNumbers(invoiceType) is not [var onlyNumber]) return false;
+            serviceNumber = onlyNumber;
         }
 
         var matchedSchools = schools
-            .Where(school => string.Equals(
-                DigitsOnly(school.GetServiceNumber(invoiceType)).TrimStart('0'),
-                DigitsOnly(serviceNumber).TrimStart('0'),
-                StringComparison.Ordinal))
+            .Where(school => MatchesServiceNumber(school, invoiceType, DigitsOnly(serviceNumber).TrimStart('0')))
             .ToArray();
         if (matchedSchools.Length > 1
             || (schoolsByName.Length == 1 && matchedSchools.Length == 1
@@ -1698,10 +1682,7 @@ internal sealed class LegacyHysPdfImportService
         {
             var normalizedCandidate = DigitsOnly(candidate).TrimStart('0');
             var matches = schools.Where(school =>
-                    string.Equals(
-                        DigitsOnly(school.GetServiceNumber(invoiceType)).TrimStart('0'),
-                        normalizedCandidate,
-                        StringComparison.Ordinal))
+                    MatchesServiceNumber(school, invoiceType, normalizedCandidate))
                 .ToArray();
             if (matches.Length == 1)
                 return candidate;
@@ -1714,7 +1695,7 @@ internal sealed class LegacyHysPdfImportService
                 NormalizeKey(school.Name) == recipientKey).ToArray();
         if (byName.Length == 1)
         {
-            var fromSchool = DigitsOnly(byName[0].GetServiceNumber(invoiceType));
+            var fromSchool = byName[0].GetServiceNumbers(invoiceType) is [var onlyNumber] ? DigitsOnly(onlyNumber) : string.Empty;
             if (!string.IsNullOrWhiteSpace(fromSchool))
                 return fromSchool;
         }
@@ -4326,6 +4307,10 @@ internal sealed class LegacyHysPdfImportService
             Tr,
             DateTimeStyles.None,
             out date);
+
+    private static bool MatchesServiceNumber(SchoolRecord school, string invoiceType, string normalizedNumber) =>
+        school.GetServiceNumbers(invoiceType).Any(number =>
+            string.Equals(DigitsOnly(number).TrimStart('0'), normalizedNumber, StringComparison.Ordinal));
 
     private static string DigitsOnly(string text) =>
         string.Concat((text ?? string.Empty).Where(char.IsDigit));

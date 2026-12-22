@@ -71,7 +71,7 @@ public partial class MainWindow
                         invoice.InstitutionName,
                         CompareOptions.IgnoreCase) == 0
                     || (string.Equals(candidate.Vkn, invoice.Vkn, StringComparison.Ordinal)
-                        && string.Equals(candidate.GetServiceNumber(invoice.InvoiceType), invoice.ServiceNumber, StringComparison.Ordinal))));
+                        && candidate.GetServiceNumbers(invoice.InvoiceType).Contains(invoice.ServiceNumber, StringComparer.Ordinal))));
 
         if (school is null)
         {
@@ -104,7 +104,7 @@ public partial class MainWindow
 
         ActiveInstitutionText.Text = school.Name;
         UpdateInterruptionCompensationPresentation(resetWhenUnavailable: true);
-        UpdateAutomaticInstitutionFields();
+        UpdateAutomaticInstitutionFields(invoice.ServiceNumber);
         UpdateCalculation();
         UpdateFormReadiness();
         SetInvoiceSaveStatus(

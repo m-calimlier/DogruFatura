@@ -11,7 +11,7 @@ internal sealed class UnsavedChangesGuard
 {
     private static readonly string[] TrackedNames =
     {
-        "InstitutionTypeBox", "InstitutionBox", "InvoiceTypeBox", "InvoiceNumberBox",
+        "InstitutionTypeBox", "InstitutionBox", "InvoiceTypeBox", "InvoiceNumberBox", "TelephoneLineBox",
         "InvoiceDatePicker", "DueDatePicker", "PayableAmountBox", "VatAmountBox",
         "InterruptionCompensationBox", "WaterRecipientBox",
         "RealizationOfficerNameBox", "RealizationOfficerTitleBox",
