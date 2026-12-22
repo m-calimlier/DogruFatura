@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -57,7 +57,7 @@ internal sealed class UnsavedChangesGuard
             return;
         }
 
-        if (button.Name == "AddInvoiceButton" || content is "Kaydet ve listeye git" or "FATURA LİSTESİNE EKLE" or "FATURA KAYDINI GÜNCELLE")
+        if (button.Name is "AddInvoiceButton" or "SaveInvoiceAndOpenListButton" || content is "FATURA LİSTESİNE EKLE" or "FATURA KAYDINI GÜNCELLE")
         {
             _window.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
             {

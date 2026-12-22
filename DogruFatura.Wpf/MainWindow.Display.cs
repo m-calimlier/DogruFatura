@@ -1,4 +1,4 @@
-﻿using DogruFatura.Core.Services;
+using DogruFatura.Core.Services;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -101,24 +101,6 @@ public partial class MainWindow
     private void ApplyAdaptiveLayout()
     {
         if (!IsLoaded || HomeView.Parent is not Grid host || host.Parent is not Border content) return;
-        bool compact = ActualWidth < 1200;
-        double navWidth = compact ? 64 : 210;
-        if (AppScaleViewbox.Children[0] is Border shell && shell.Child is Grid shellGrid)
-        {
-            shellGrid.ColumnDefinitions[0].Width = new GridLength(navWidth);
-            if (shellGrid.Children[0] is Grid header) header.ColumnDefinitions[0].Width = new GridLength(navWidth);
-            foreach (var nav in new[] { NavHome, NavInvoice, NavOfficials, NavList, NavSchools, NavArchive, NavStatistics, NavSecurity, NavAbout })
-            {
-                if (nav.Content is not StackPanel labels || labels.Children[1] is not TextBlock label) continue;
-                nav.ToolTip = label.Text; label.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-            }
-            if (shellGrid.Children[1] is Grid navigation && navigation.Children[1] is Border signature) signature.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-            if (shellGrid.Children[0] is Grid top && top.Children[0] is Image logo)
-            {
-                logo.Width = compact ? 38 : 178; logo.Margin = new Thickness(compact ? 10 : 22, 0, 0, 0);
-                logo.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(compact ? "pack://application:,,,/DogruFatura;component/Assets/AppIcon_512.png" : "pack://application:,,,/DogruFatura;component/Assets/Logo.png"));
-            }
-        }
         double width = Math.Max(400, host.ActualWidth - 20);
         HomeFactsGrid.Columns = width >= 1000 ? 3 : 2;
         if (_entryLayoutGrid is not null) ReflowColumns(_entryLayoutGrid, width < 950);

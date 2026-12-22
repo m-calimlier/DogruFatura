@@ -1,4 +1,4 @@
-﻿using DogruFatura.Core.Services;
+using DogruFatura.Core.Services;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Threading;
@@ -20,11 +20,10 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += TaskScheduler_UnobservedTaskException;
     }
 
-    private async void Application_Startup(object sender, StartupEventArgs e)
+    private void Application_Startup(object sender, StartupEventArgs e)
     {
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         StartupPerformanceService.Begin();
-        StartupSplashHost? splashHost = null;
 
         try
         {
@@ -70,11 +69,6 @@ public partial class App : Application
                 // Taskbar kimliği uygulanamasa da uygulama güvenle çalışmaya devam edebilir.
             }
 
-            // Splash ayrı STA/Dispatcher thread'inde çalışır. Böylece MainWindow kurulumu
-            // ana UI thread'ini meşgul etse bile karşılama animasyonu akıcı kalır.
-            splashHost = new StartupSplashHost();
-            splashHost.Show();
-
             var taxService = new TaxCalculationService();
             var finalReportDocumentService = new FinalReportDocumentService();
             var finalReportPdfService = new FinalReportPdfService();
@@ -114,28 +108,15 @@ public partial class App : Application
                 startupState);
             UiPolishService.Apply(main);
 
-            // Performans metriği yalnız gerçek hazırlık süresini ölçer; kullanıcı isteğiyle
-            // eklenen 5,5 saniyelik görsel splash süresi performans gerilemesi sayılmaz.
             StartupPerformanceService.Complete();
-
-            // Splash en az yaklaşık 5,5 saniye görünür kalır ve son %100 geçişini tamamlar.
-            await splashHost.CompleteAsync();
 
             MainWindow = main;
             main.Show();
             ShutdownMode = ShutdownMode.OnMainWindowClose;
 
-            splashHost.Dispose();
-            splashHost = null;
-            var setupMessage = InitialSetupNotice.GetMessage(main.AllSchools.Count, startupState.AuthorityProfileLoadResult.Profile.IsComplete);
-            if (setupMessage is not null)
-                main.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
-                    MessageBox.Show(main, setupMessage, "İlk Kullanım", MessageBoxButton.OK, MessageBoxImage.Information)));
         }
         catch (Exception ex)
         {
-            splashHost?.CloseImmediately();
-            splashHost?.Dispose();
             ShowFatalError("Program açılışı sırasında hata oluştu.", ex);
             Shutdown(-1);
         }

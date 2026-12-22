@@ -1,4 +1,4 @@
-﻿using DogruFatura.Core.Models;
+using DogruFatura.Core.Models;
 using DogruFatura.Core.Services;
 using System.Globalization;
 using System.Windows;
@@ -23,7 +23,7 @@ public partial class MainWindow
         _editedInvoice = null;
         if (CancelInvoiceEditButton is not null) CancelInvoiceEditButton.Visibility = Visibility.Collapsed;
         if (AddInvoiceButton is not null)
-            AddInvoiceButton.Content = "Kaydet ve yeni fatura";
+            AddInvoiceButton.Content = "Kaydet/Yeni Fatura";
     }
 
     private void InvoicesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) =>

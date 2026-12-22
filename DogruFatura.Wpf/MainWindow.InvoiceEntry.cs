@@ -1,4 +1,4 @@
-﻿using DogruFatura.Core.Models;
+using DogruFatura.Core.Models;
 using DogruFatura.Core.Services;
 using System.Globalization;
 using System.Windows;
@@ -267,7 +267,7 @@ public partial class MainWindow
         {
             AddInvoiceButton.IsEnabled = canSave;
             AddInvoiceButton.Content = _editedInvoice is null
-                ? "Kaydet ve yeni fatura"
+                ? "Kaydet/Yeni Fatura"
                 : "Değişiklikleri kaydet";
             if (hasTypeConflict)
             {

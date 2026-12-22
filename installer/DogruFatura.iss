@@ -1,4 +1,4 @@
-﻿#ifndef AppVersion
+#ifndef AppVersion
  #define AppVersion "1.2.0"
 #endif
 #ifndef PayloadDir
@@ -17,6 +17,7 @@ DefaultGroupName=DoğruFatura
 PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
+DisableFinishedPage=yes
 UsePreviousTasks=no
 OutputDir=..\dist\installer
 OutputBaseFilename=DogruFatura-Kurulum-{#AppVersion}
@@ -65,7 +66,7 @@ Type: files; Name: "{app}\distribution.profile"
 Type: filesandordirs; Name: "{app}\InitialData"
 #endif
 [Run]
-Filename: "{app}\DogruFatura.exe"; Description: "DoğruFatura programını aç"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\DogruFatura.exe"; Flags: nowait skipifsilent runasoriginaluser
 [Messages]
 SetupWindowTitle=DoğruFatura · Kurulum
 WelcomeLabel1=DoğruFatura programına hoş geldiniz

@@ -1,4 +1,4 @@
-﻿using DogruFatura.Core.Models;
+using DogruFatura.Core.Models;
 using DogruFatura.Core.Services;
 
 using System.ComponentModel;
@@ -111,10 +111,6 @@ public partial class MainWindow
         TextSearch.SetTextPath(InstitutionBox, "Name");
         InstitutionBox.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(InstitutionSearch_TextChanged));
         InstitutionBox.ToolTip = "Adın herhangi bir bölümünü yazarak tüm kurumlarda arayın. Yazılı arama kurum türü filtresinden bağımsızdır.";
-        var panel = (StackPanel)AddInvoiceButton.Parent;
-        var saveToList = WorkbenchButton("Kaydet ve Listeye Git", SaveAndOpenList);
-        saveToList.SetBinding(IsEnabledProperty, new Binding("IsEnabled") { Source = AddInvoiceButton });
-        panel.Children.Add(saveToList);
         foreach (var control in new Control[] { PayableAmountBox, VatAmountBox, InvoiceDatePicker, DueDatePicker })
         {
             if (control.Parent is not StackPanel field) continue;

@@ -117,8 +117,41 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="OverviewCard" TargetType="HeaderedContentControl" BasedOn="{StaticResource InsetFormCard}">
-            <Setter Property="MinHeight" Value="112"/>
+        <Style x:Key="OverviewCard" TargetType="HeaderedContentControl">
+            <Setter Property="MinHeight" Value="146"/>
+            <Setter Property="Padding" Value="12,10,6,10"/>
+            <Setter Property="BorderBrush" Value="#B79654"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="HeaderedContentControl">
+                        <Border CornerRadius="13" BorderThickness="3,1,1,1" BorderBrush="{TemplateBinding BorderBrush}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,.2">
+                                    <GradientStop Color="#142741" Offset="0"/>
+                                    <GradientStop Color="#0B192C" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid ClipToBounds="True">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2.3*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Grid.Column="1" Source="{TemplateBinding Tag}" Opacity=".14" MaxWidth="144" MaxHeight="144"
+                                       Stretch="Uniform" Margin="0,8,8,8" IsHitTestVisible="False"/>
+                                <Grid Grid.ColumnSpan="2" Margin="{TemplateBinding Padding}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="{TemplateBinding Header}" Foreground="#F4F7FC" FontFamily="Segoe UI"
+                                               FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,5"/>
+                                    <ContentPresenter Grid.Row="1" ContentSource="Content" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe UI"/>
@@ -423,15 +456,15 @@
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="18,0"/>
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Padding" Value="11,0"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" CornerRadius="0" Margin="0"><Grid>
                             <Border x:Name="Accent" Width="4" HorizontalAlignment="Left" Background="Transparent"/>
-                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center"/>
                         </Grid></Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="Tag" Value="Active">
@@ -448,8 +481,8 @@
         </Style>
         <Style x:Key="NavLabel" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
         <Style x:Key="StatusText" TargetType="TextBlock">
@@ -531,6 +564,33 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="HeaderInfoCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource SlateFieldBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource SlateInsetBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="0,9,12,9"/>
+        </Style>
+        <Style x:Key="HeaderInfoLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="#8FA8C0"/>
+        </Style>
+        <Style x:Key="HeaderInfoValue" TargetType="TextBox" BasedOn="{StaticResource CopyableInfo}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+        <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource StandardButtonBase}">
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
         </Style>
     </Application.Resources>
 </Application>
